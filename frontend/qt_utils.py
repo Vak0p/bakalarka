@@ -24,11 +24,13 @@ def make_media_icon(kind: str, size: int = 16) -> QIcon:
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(color))
         if kind == "play":
-            painter.drawPolygon(QPolygonF([
-                QPointF(size * 0.30, size * 0.15),
-                QPointF(size * 0.30, size * 0.85),
-                QPointF(size * 0.85, size * 0.50),
-            ]))
+            _triangle(painter, size, 0.30, 0.85)
+        elif kind == "prev":
+            painter.drawRect(QRectF(size * 0.18, size * 0.15, size * 0.14, size * 0.70))
+            _triangle(painter, size, 0.82, 0.36)
+        elif kind == "next":
+            _triangle(painter, size, 0.18, 0.64)
+            painter.drawRect(QRectF(size * 0.68, size * 0.15, size * 0.14, size * 0.70))
         else:
             painter.drawRect(QRectF(size * 0.22, size * 0.15, size * 0.20, size * 0.70))
             painter.drawRect(QRectF(size * 0.58, size * 0.15, size * 0.20, size * 0.70))
@@ -36,3 +38,11 @@ def make_media_icon(kind: str, size: int = 16) -> QIcon:
 
         icon.addPixmap(pixmap, mode)
     return icon
+
+
+def _triangle(painter: QPainter, size: int, base_x: float, tip_x: float) -> None:
+    painter.drawPolygon(QPolygonF([
+        QPointF(size * base_x, size * 0.15),
+        QPointF(size * base_x, size * 0.85),
+        QPointF(size * tip_x, size * 0.50),
+    ]))

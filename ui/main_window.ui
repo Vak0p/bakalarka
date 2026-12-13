@@ -14,7 +14,7 @@
    <string>MainWindow</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">/* Buttons: set the dynamic property &quot;variant&quot; on a QPushButton */
+   <string notr="true">/* Buttons: dynamic property &quot;variant&quot; */
 QPushButton[variant=&quot;primary&quot;], QPushButton[variant=&quot;icon&quot;] {
     background-color: #C38B6B;
     color: #000000;
@@ -77,7 +77,7 @@ QPushButton[variant=&quot;link&quot;]:hover {
     color: #E8E8E8;
 }
 
-/* Labels: set the dynamic property &quot;variant&quot; on a QLabel */
+/* Labels: dynamic property &quot;variant&quot; */
 QLabel[variant=&quot;muted&quot;] {
     color: #9A9AA0;
 }
@@ -108,7 +108,34 @@ QSlider::sub-page:horizontal:disabled,
 QSlider::handle:horizontal:disabled {
     background: #5B5B60;
 }
-</string>
+
+/* Check boxes */
+QCheckBox::indicator {
+    width: 14px;
+    height: 14px;
+    border: 1px solid #8A8A90;
+    border-radius: 3px;
+    background-color: #2B2C30;
+}
+QCheckBox::indicator:hover {
+    border-color: #C38B6B;
+}
+QCheckBox::indicator:checked {
+    background-color: #C38B6B;
+    border-color: #C38B6B;
+    image: url(ui/icons/check.svg);
+}
+QCheckBox::indicator:checked:hover {
+    background-color: #D49D7E;
+    border-color: #D49D7E;
+}
+QCheckBox::indicator:disabled {
+    background-color: transparent;
+    border-color: #3A3B3F;
+}
+QCheckBox::indicator:checked:disabled {
+    background-color: #3A3B3F;
+}</string>
   </property>
   <widget class="QWidget" name="central_widget">
    <layout class="QHBoxLayout" name="horizontalLayout">
@@ -455,16 +482,25 @@ QSlider::handle:horizontal:disabled {
           </property>
          </widget>
         </item>
-        <item alignment="Qt::AlignHCenter">
+        <item>
          <widget class="QLabel" name="trim_viewer">
           <property name="sizePolicy">
-           <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
+           <sizepolicy hsizetype="Ignored" vsizetype="Ignored">
             <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
+            <verstretch>1</verstretch>
            </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>320</width>
+            <height>180</height>
+           </size>
           </property>
           <property name="text">
            <string>Frame preview</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
           </property>
          </widget>
         </item>
@@ -565,7 +601,7 @@ QSlider::handle:horizontal:disabled {
          </layout>
         </item>
         <item>
-         <widget class="QFrame" name="timeline">
+         <widget class="TrimTimeline" name="timeline">
           <property name="minimumSize">
            <size>
             <width>0</width>
@@ -578,19 +614,6 @@ QSlider::handle:horizontal:disabled {
           <property name="frameShadow">
            <enum>QFrame::Raised</enum>
           </property>
-          <widget class="QLabel" name="label">
-           <property name="geometry">
-            <rect>
-             <x>220</x>
-             <y>30</y>
-             <width>49</width>
-             <height>16</height>
-            </rect>
-           </property>
-           <property name="text">
-            <string>Timeline</string>
-           </property>
-          </widget>
          </widget>
         </item>
         <item>
@@ -731,6 +754,13 @@ QSlider::handle:horizontal:disabled {
                </property>
               </widget>
              </item>
+             <item>
+              <widget class="QCheckBox" name="sampled_preview_check">
+               <property name="text">
+                <string>Preview only sampled frames</string>
+               </property>
+              </widget>
+             </item>
             </layout>
            </widget>
           </item>
@@ -857,6 +887,14 @@ QSlider::handle:horizontal:disabled {
    </layout>
   </widget>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>TrimTimeline</class>
+   <extends>QFrame</extends>
+   <header>frontend.widgets.trim_timeline</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

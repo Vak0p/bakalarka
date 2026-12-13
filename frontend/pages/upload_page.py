@@ -126,6 +126,10 @@ class UploadPageController(QObject):
         self._enable_continue()
         self.video_loaded.emit(info)
 
+    @property
+    def frames(self) -> list[PreviewFrame]:
+        return list(self._frames)
+
     def shutdown(self):
         self._cancel_preview()
 

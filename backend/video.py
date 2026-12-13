@@ -8,6 +8,7 @@ import cv2
 import numpy as np
 
 SUPPORTED_EXTENSIONS = (".mp4", ".mov", ".avi", ".mkv", ".webm")
+MAX_SKIP_FRAMES = 64
 
 
 class VideoError(Exception):
@@ -58,14 +59,40 @@ class VideoSource:
         if self.info.frame_count <= 0:
             self._cap.release()
             raise VideoError("Could not determine the number of frames")
+        self._next = 0
 
-    def read_frame(self, index: int) -> np.ndarray:
+    def seek(self, index: int) -> None:
         index = max(0, min(index, self.info.frame_count - 1))
-        self._cap.set(cv2.CAP_PROP_POS_FRAMES, index)
+        if index != self._next:
+            self._cap.set(cv2.CAP_PROP_POS_FRAMES, index)
+            self._next = index
+
+    def read_next(self, max_width: int | None = None) -> np.ndarray:
         ok, frame = self._cap.read()
         if not ok:
+            index, self._next = self._next, -1
             raise VideoError(f"Could not read frame {index}")
+        self._next += 1
+        if max_width is not None:
+            frame = _downscale(frame, max_width)
         return cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
+    def skip(self) -> None:
+        if not self._cap.grab():
+            index, self._next = self._next, -1
+            raise VideoError(f"Could not read frame {index}")
+        self._next += 1
+
+    def advance_to(self, index: int) -> None:
+        if 0 <= index - self._next <= MAX_SKIP_FRAMES:
+            while self._next < index:
+                self.skip()
+        else:
+            self.seek(index)
+
+    def read_frame(self, index: int, max_width: int | None = None) -> np.ndarray:
+        self.seek(index)
+        return self.read_next(max_width)
 
     def close(self) -> None:
         self._cap.release()
@@ -92,6 +119,6 @@ def iter_preview_frames(path: str | Path, count: int = 100,
         count = min(count, info.frame_count)
         for i in range(count):
             index = int((i + 0.5) * info.frame_count / count)
-            image = _downscale(source.read_frame(index), max_width)
+            image = source.read_frame(index, max_width)
             time_s = index / info.fps if info.fps > 0 else 0.0
             yield PreviewFrame(index, time_s, image)
