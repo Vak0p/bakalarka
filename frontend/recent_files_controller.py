@@ -24,6 +24,7 @@ class RecentFilesController(QObject):
         list_widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         list_widget.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
         list_widget.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        list_widget.setTextElideMode(Qt.TextElideMode.ElideMiddle)
         list_widget.itemClicked.connect(self._on_item_clicked)
         self._rebuild()
 
@@ -41,11 +42,13 @@ class RecentFilesController(QObject):
     def _rebuild(self):
         scroll = self._list.verticalScrollBar().value()
         self._list.clear()
+        row_height = self._plain_row_height()
         expanded = False
         for entry in self._store.items:
             item = QListWidgetItem(entry.info.path.name)
             item.setData(Qt.ItemDataRole.UserRole, entry.key)
             item.setToolTip(str(entry.info.path.absolute()))
+            item.setSizeHint(QSize(0, row_height))
             self._list.addItem(item)
             if entry.key == self._expanded_key:
                 self._expand(item, entry)
