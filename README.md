@@ -2,7 +2,7 @@
 
 A GUI application for creating large-scale images (maps) of planar surfaces from video.
 
-This project is a bachelor's thesis project. The current prototype focuses on loading a video and previewing its frames; image stitching and map creation are planned work and are not yet implemented.
+This project is a bachelor's thesis project. The current prototype covers loading a video, previewing it and trimming its start and end; image stitching and map creation are planned work and are not yet implemented.
 
 ## Run
 
@@ -13,6 +13,8 @@ python -m venv venv
 .\venv\Scripts\python -m pip install -r requirements.txt
 .\run.bat
 ```
+
+PyTorch is installed with CUDA support from the PyTorch package index, which is a large download (about 2.5 GB).
 
 The application currently accepts MP4, MOV, AVI, MKV, and WebM videos.
 
@@ -27,7 +29,9 @@ The thesis explores image stitching and GUI design, with the goal of designing a
 ## Technologies
 
 - **Python** is used for the application logic and to connect the user interface with video processing.
-- **PySide6 (Qt for Python)** provides the desktop GUI. The window's visual design and layout were created in Qt Designer (`ui/main_window.ui`) and are compiled to Python when the application starts. Video preview frames are loaded in a background Qt worker so the interface remains responsive.
-- **OpenCV** opens video files, reads their metadata and frames, and prepares sampled frames for the preview.
+- **PySide6 (Qt for Python)** provides the desktop GUI. The window's visual design and layout were created in Qt Designer (`ui/main_window.ui`) and are compiled to Python when the application starts. Video frames are loaded in background threads so the interface remains responsive.
+- **PyAV** (Python bindings for FFmpeg) opens video files, reads their metadata and decodes frames using multiple threads. Frames are scaled down during decoding for the preview and trimming.
+- **PyTorch** and **Kornia** run the LoFTR model, which finds matching points between video frames for stitching. The model runs on an NVIDIA GPU when one is available and on the CPU otherwise.
+- **OpenCV** compresses preview and trimming frames to JPEG so they can be kept in memory and on disk.
 - **NumPy** stores and handles video frames as image arrays for conversion and display.
 - **pyqtdarktheme-fork** supplies the dark Qt palette used by the application.
