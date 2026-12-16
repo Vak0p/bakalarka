@@ -173,6 +173,7 @@ def iter_preview_frames(path: str | Path, count: int = 100,
         count = min(count, info.frame_count)
         for i in range(count):
             index = int((i + 0.5) * info.frame_count / count)
-            image = source.read_frame(index, max_width)
+            source.advance_to(index)
+            image = source.read_next(max_width)
             time_s = index / info.fps if info.fps > 0 else 0.0
             yield PreviewFrame(index, time_s, image)
