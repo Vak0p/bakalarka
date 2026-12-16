@@ -8,6 +8,7 @@ from PySide6.QtCore import QElapsedTimer, QEvent, QObject, QSize, Qt, QTimer, Sl
 from backend.frame_cache import FrameCache
 from backend.frame_loaders import (END_OF_VIDEO, QUEUE_SIZE, PlaybackReader, WindowLoader,
                                    ZonePreloader, trim_zones)
+from backend.stitching import TrimSelection
 from backend.video import VideoInfo
 from frontend.qt_utils import make_media_icon, ndarray_to_pixmap
 
@@ -130,6 +131,12 @@ class TrimPageController(QObject):
         self._ui.stitch_count_label.setText("0")
         self._ui.step_hint_label.setText("")
         self._set_enabled(False)
+
+    def selection(self) -> TrimSelection | None:
+        if self._info is None:
+            return None
+        return TrimSelection(self._info.path, self._start, self._end,
+                             self._ui.step_spin.value())
 
     def pause(self):
         self._stop_playback()

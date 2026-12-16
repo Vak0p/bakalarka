@@ -135,6 +135,31 @@ QCheckBox::indicator:disabled {
 }
 QCheckBox::indicator:checked:disabled {
     background-color: #3A3B3F;
+}
+
+/* Panels */
+#central_widget {
+    background-color: #17181B;
+}
+#side_bar, #page_stack {
+    background-color: #202124;
+    border: 1px solid #303135;
+    border-radius: 8px;
+}
+#requirements_area {
+    border: 1px solid #3A3B3F;
+    border-radius: 6px;
+}
+QGroupBox {
+    border: 1px solid #3A3B3F;
+    border-radius: 6px;
+    margin-top: 22px;
+    padding-top: 4px;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 1px;
 }</string>
   </property>
   <widget class="QWidget" name="central_widget">
@@ -290,7 +315,7 @@ QCheckBox::indicator:checked:disabled {
        <enum>QFrame::Raised</enum>
       </property>
       <property name="currentIndex">
-       <number>1</number>
+       <number>2</number>
       </property>
       <widget class="QWidget" name="upload_page">
        <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -874,11 +899,118 @@ QCheckBox::indicator:checked:disabled {
       <widget class="QWidget" name="output_page">
        <layout class="QVBoxLayout" name="verticalLayout_6">
         <item>
-         <widget class="QLabel" name="label_2">
+         <widget class="QLabel" name="output_step_label">
           <property name="text">
-           <string>Created Map</string>
+           <string>Task Sequence #3</string>
           </property>
          </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="output_title_label">
+          <property name="text">
+           <string>Create Map</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="map_view">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Ignored" vsizetype="Ignored">
+            <horstretch>0</horstretch>
+            <verstretch>1</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="baseSize">
+           <size>
+            <width>320</width>
+            <height>180</height>
+           </size>
+          </property>
+          <property name="text">
+           <string>Map preview</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="stitch_progress_layout">
+          <item>
+           <widget class="QProgressBar" name="stitch_progress_bar">
+            <property name="value">
+             <number>0</number>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="cancel_stitching_button">
+            <property name="text">
+             <string>Cancel</string>
+            </property>
+            <property name="variant" stdset="0">
+             <string>secondary</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pause_stitching_button">
+            <property name="text">
+             <string>Pause</string>
+            </property>
+            <property name="variant" stdset="0">
+             <string>secondary</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QLabel" name="stitch_status_label">
+          <property name="text">
+           <string>Waiting</string>
+          </property>
+          <property name="variant" stdset="0">
+           <string>muted</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="horizontalLayout_7">
+          <item>
+           <widget class="QPushButton" name="output_back_button">
+            <property name="text">
+             <string>&lt; Back</string>
+            </property>
+            <property name="variant" stdset="0">
+             <string>secondary</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="horizontalSpacer_4">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QPushButton" name="save_map_button">
+            <property name="text">
+             <string>SAVE MAP</string>
+            </property>
+            <property name="variant" stdset="0">
+             <string>outline</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
         </item>
        </layout>
       </widget>

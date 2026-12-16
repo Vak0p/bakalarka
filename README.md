@@ -2,7 +2,7 @@
 
 A GUI application for creating large-scale images (maps) of planar surfaces from video.
 
-This project is a bachelor's thesis project. The current prototype covers loading a video, previewing it and trimming its start and end; image stitching and map creation are planned work and are not yet implemented.
+This project is a bachelor's thesis project. The current prototype covers loading a video, previewing it, trimming its start and end, and stitching the sampled frames into a first version of the map.
 
 ## Run
 
