@@ -37,7 +37,7 @@ class RecentFileEntry(QWidget):
         self._header_hit_height = top_padding + text_height + SPACING
         self.setStyleSheet(RESET_STYLE)
 
-        self._name = ElidedLabel(LEFT_CENTER)
+        self._name = ElidedLabel(alignment=LEFT_CENTER)
         self._name.setFixedHeight(text_height)
         self._name.setProperty("variant", "accent")
 
@@ -60,7 +60,7 @@ class RecentFileEntry(QWidget):
         self._status.setFixedHeight(PREVIEW_MAX_HEIGHT)
         self._status.setProperty("variant", "muted")
 
-        self._path = ElidedLabel(LEFT_CENTER)
+        self._path = ElidedLabel(alignment=LEFT_CENTER)
         self._path.setFixedHeight(text_height)
         self._path.setProperty("variant", "muted")
 

@@ -1,9 +1,8 @@
 from collections.abc import Sequence
 
-from PySide6.QtCore import QPoint, QRect, QRectF, QSize, Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter
-from PySide6.QtWidgets import (QHBoxLayout, QLabel, QPushButton, QSizePolicy,
-                               QSlider, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import QLabel, QPushButton, QSlider, QWidget
 
 from backend.video import PreviewFrame
 from frontend.qt_utils import make_media_icon, ndarray_to_pixmap
@@ -57,38 +56,24 @@ class _LoadingOverlay(QWidget):
             )
 
 
-class FramePlayer(QWidget):
-    def __init__(self, parent=None):
-        super().__init__(parent)
+class FramePlayer(QObject):
+    def __init__(self, image: QLabel, slider: QSlider, play_button: QPushButton,
+                 time_label: QLabel):
+        super().__init__(image)
+        self._image = image
+        self._slider = slider
+        self._play_button = play_button
+        self._time_label = time_label
         self._frames: list[PreviewFrame] = []
         self._total = 0
         self._pixmap_size: QSize | None = None
         self._play_icon = make_media_icon("play")
         self._pause_icon = make_media_icon("pause")
+        self._overlay = _LoadingOverlay(image)
 
-        self._image = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
-        self._image.setMinimumSize(200, 150)
-        self._image.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
-        self._overlay = _LoadingOverlay(self._image)
-
-        self._slider = QSlider(Qt.Orientation.Horizontal)
-        self._play_button = QPushButton()
-        self._play_button.setProperty("variant", "icon")
-        self._play_button.setFixedSize(40, 28)
-        self._play_button.setIconSize(QSize(16, 16))
-        self._time_label = QLabel("0:00")
-        self._time_label.setMinimumWidth(40)
-        self._time_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-
-        controls = QHBoxLayout()
-        controls.addWidget(self._play_button)
-        controls.addWidget(self._slider, 1)
-        controls.addWidget(self._time_label)
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self._image, 1)
-        layout.addLayout(controls)
+        play_button.setText("")
+        play_button.setIconSize(QSize(16, 16))
+        image.installEventFilter(self)
 
         self._timer = QTimer(self)
         self._timer.setInterval(1000 // PLAY_FPS)
@@ -182,7 +167,8 @@ class FramePlayer(QWidget):
         else:
             self._start_playback()
 
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        self._show(self._slider.value())
-        self._update_overlay()
+    def eventFilter(self, watched, event):
+        if watched is self._image and event.type() == QEvent.Type.Resize:
+            self._show(self._slider.value())
+            self._update_overlay()
+        return super().eventFilter(watched, event)

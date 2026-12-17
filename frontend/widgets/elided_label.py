@@ -3,7 +3,7 @@ from PySide6.QtWidgets import QLabel, QSizePolicy
 
 
 class ElidedLabel(QLabel):
-    def __init__(self, alignment=Qt.AlignmentFlag.AlignCenter, parent=None):
+    def __init__(self, parent=None, alignment=Qt.AlignmentFlag.AlignCenter):
         super().__init__(parent)
         self._full_text = ""
         self.setTextFormat(Qt.TextFormat.PlainText)

@@ -1,24 +1,32 @@
 from functools import partial
 
 from PySide6.QtCore import QEvent, QObject, QThreadPool, QTimer, Signal, Slot
-from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QMessageBox, QPushButton,
-                               QSizePolicy, QWidget)
+from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from backend.video import (SUPPORTED_EXTENSIONS, PreviewFrame, VideoError, VideoInfo,
                            VideoSource)
 from frontend.widgets.frame_player import FramePlayer
-from frontend.widgets.video_info_card import VideoInfoCard
 from frontend.workers import PreviewWorker
 
 PREVIEW_FRAMES = 100
 PREVIEW_MAX_WIDTH = 480
 LOADING_TOOLTIP = "Available once the video preview has finished loading"
+EMPTY_PAGE, LOADED_PAGE = range(2)
 
 
-def _spacer_state(spacer):
-    size = spacer.sizeHint()
-    policy = spacer.sizePolicy()
-    return size.width(), size.height(), policy.horizontalPolicy(), policy.verticalPolicy()
+def _format_duration(seconds: float) -> str:
+    total = round(seconds)
+    hours, rest = divmod(total, 3600)
+    minutes, secs = divmod(rest, 60)
+    if hours:
+        return f"{hours}:{minutes:02d}:{secs:02d}"
+    return f"{minutes}:{secs:02d}"
+
+
+def _format_size(size_bytes: int) -> str:
+    if size_bytes >= 1024 ** 3:
+        return f"{size_bytes / 1024 ** 3:.2f} GB"
+    return f"{size_bytes / 1024 ** 2:.1f} MB"
 
 
 class UploadPageController(QObject):
@@ -36,45 +44,19 @@ class UploadPageController(QObject):
         self._frames: list[PreviewFrame] = []
         self.info: VideoInfo | None = None
 
-        self._spacers = [ui.v_spacer_1, ui.v_spacer_2]
-        self._default_spacers = [_spacer_state(spacer) for spacer in self._spacers]
-
-        self._player = FramePlayer()
-        self._player.hide()
-
-        self._continue_button = QPushButton("CONTINUE TO VIDEO TRIMMING")
-        self._continue_button.setProperty("variant", "outline")
-        self._continue_button.hide()
-
-        self._info_card = VideoInfoCard()
-        self._info_card.hide()
-
-        self._remove_button = QPushButton("Remove video")
-        self._replace_button = QPushButton("Upload different video")
-        self._remove_button.setProperty("variant", "secondary")
-        self._replace_button.setProperty("variant", "secondary")
-        self._secondary_row = QWidget()
-        row_layout = QHBoxLayout(self._secondary_row)
-        row_layout.setContentsMargins(0, 0, 0, 0)
-        row_layout.addWidget(self._remove_button, 1)
-        row_layout.addWidget(self._replace_button, 1)
-        self._secondary_row.hide()
-
-        zone_layout = ui.drag_and_drop_zone.layout()
-        zone_layout.insertWidget(0, self._player, 1)
-        zone_layout.insertWidget(1, self._continue_button)
-        zone_layout.insertWidget(2, self._info_card)
-        zone_layout.insertWidget(zone_layout.indexOf(ui.upload_button) + 1, self._secondary_row)
+        self._player = FramePlayer(ui.preview_view, ui.preview_slider,
+                                   ui.preview_play_button, ui.preview_time_label)
 
         formats = ", ".join(ext.lstrip(".").upper() for ext in SUPPORTED_EXTENSIONS)
         ui.formats_label.setText(f"Supported video formats: {formats}")
+        ui.upload_stack.setCurrentIndex(EMPTY_PAGE)
 
         ui.drag_and_drop_zone.setAcceptDrops(True)
         ui.drag_and_drop_zone.installEventFilter(self)
         ui.upload_button.clicked.connect(self._choose_file)
-        self._continue_button.clicked.connect(self.continue_requested)
-        self._replace_button.clicked.connect(self._choose_file)
-        self._remove_button.clicked.connect(self._remove_video)
+        ui.continue_to_trimming_button.clicked.connect(self.continue_requested)
+        ui.replace_video_button.clicked.connect(self._choose_file)
+        ui.remove_video_button.clicked.connect(self._remove_video)
 
     def eventFilter(self, watched, event):
         if watched is self._ui.drag_and_drop_zone:
@@ -101,7 +83,6 @@ class UploadPageController(QObject):
 
         self._begin(info)
         self._player.begin(PREVIEW_FRAMES)
-        self._player.show()
 
         worker = PreviewWorker(self._job_id, str(info.path), PREVIEW_FRAMES, PREVIEW_MAX_WIDTH)
         worker.signals.frame_ready.connect(self._on_frame)
@@ -122,7 +103,6 @@ class UploadPageController(QObject):
         self._begin(info)
         self._frames = list(frames)
         self._player.set_frames(frames)
-        self._player.show()
         self._enable_continue()
         self.video_loaded.emit(info)
 
@@ -141,42 +121,27 @@ class UploadPageController(QObject):
 
     def _show_video_info(self, info: VideoInfo):
         ui = self._ui
-        ui.video_icon_label.hide()
-        ui.drop_here_label.hide()
-        ui.upload_button.hide()
-        for spacer in self._spacers:
-            spacer.changeSize(0, 0, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
-        ui.drag_and_drop_zone.layout().invalidate()
+        ui.video_name_label.set_full_text(info.path.name)
+        ui.video_path_label.set_full_text(str(info.path.absolute()))
+        ui.video_resolution_label.setText(f"{info.width} × {info.height}")
+        ui.video_frame_rate_label.setText(f"{round(info.fps, 2):g} fps")
+        ui.video_duration_label.setText(_format_duration(info.duration_s))
+        ui.video_size_label.setText(_format_size(info.size_bytes))
 
-        self._info_card.set_info(info)
-        self._info_card.show()
-        self._secondary_row.show()
-
-        self._continue_button.setEnabled(False)
-        self._continue_button.setToolTip(LOADING_TOOLTIP)
-        self._continue_button.show()
+        ui.continue_to_trimming_button.setEnabled(False)
+        ui.continue_to_trimming_button.setToolTip(LOADING_TOOLTIP)
+        ui.upload_stack.setCurrentIndex(LOADED_PAGE)
 
     def _enable_continue(self):
-        self._continue_button.setEnabled(True)
-        self._continue_button.setToolTip("")
+        self._ui.continue_to_trimming_button.setEnabled(True)
+        self._ui.continue_to_trimming_button.setToolTip("")
 
     def _remove_video(self):
         self._cancel_preview()
         self.info = None
         self._frames = []
         self._player.clear()
-        self._player.hide()
-        self._continue_button.hide()
-        self._info_card.hide()
-        self._secondary_row.hide()
-
-        ui = self._ui
-        ui.video_icon_label.show()
-        ui.drop_here_label.show()
-        ui.upload_button.show()
-        for spacer, state in zip(self._spacers, self._default_spacers):
-            spacer.changeSize(*state)
-        ui.drag_and_drop_zone.layout().invalidate()
+        self._ui.upload_stack.setCurrentIndex(EMPTY_PAGE)
         self.video_removed.emit()
 
     def _choose_file(self):
